@@ -1,0 +1,22 @@
+@import "tailwindcss";
+
+:root {
+  --bg-canvas: #faf8f5;
+  --bg-surface: #ffffff;
+  --text-primary: #1c1917;
+  --text-muted: #57534e;
+  --accent-teal: #0f766e;
+  --accent-amber: #d97706;
+}
+
+html,
+body {
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Safe area padding for iOS/Android standalone PWA bottom bar */
+.pb-safe {
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+}

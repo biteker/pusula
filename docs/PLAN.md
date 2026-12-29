@@ -1,102 +1,85 @@
 # Pusula — Uygulama Planı (PLAN)
 
-**Sürüm:** v1.1  
-**Tarih:** 2026-12-28  
-**Durum:** Onaylandı / Uygulamaya Hazır  
-**Tahmini Toplam Süre:** ~7–8 Hafta (6 Faz, Dikey Dilim Yaklaşımı)
+**Sürüm:** v2.0 (Kişisel Aile Sürümü — 7. Sınıftan LGS'ye)  
+**Tarih:** 2026-12-29  
+**Durum:** Tamamlandı (Faz 0–5 Teslim Edildi)
+
+Her faz sonunda uygulama çalışır, tip kontrolü (`tsc --noEmit`) ve ilgili fazın `Vitest` otomatik testleri geçmiş halde teslim edilir. Tüm ekranlar telefon ve tablette uygulama hissi verecek şekilde **mobile-first (PWA)** tasarımla geliştirilir.
 
 ---
 
-## Temel Mühendislik ve Teslimat İlkeleri
-1. **Erken Değer Üretimi (Dikey Dilim):** Ürünün kalbi olan **Haftalık Veli Özeti + WhatsApp Akışı** en sona bırakılmaz; Faz 3'te takvim/yoklama verisiyle canlıya çıkar, Faz 4 (ödev + koçluk) ve Faz 5 (deneme netleri) eklendikçe özeti otomatik zenginleştirir.
-2. **Sıfırıncı Günden Güvenlik:** Çoklu kiracı izolasyonu (PostgreSQL RLS + Bileşik FK + `requireAuthContext`) ve şifreli özel not (`private_note_encrypted`) sızıntı testleri **Faz 0'da kurulur ve her fazın Bitiş Kriteri'nde (DoD) zorunlu CI kapısı olarak koşar**.
-3. **Katman Disiplini:** `src/domain/` altında framework bağımlılığı yasağı ESLint ile, `tsc --noEmit` ve test paketi ise GitHub Actions CI ile her commit'te doğrulanır.
+## Faz 0 — Proje İskeleti, PWA Kabuğu, Veritabanı ve 3 Sabit Aile Hesabı
+**Hedef:** Çalışan Next.js + Drizzle + Better Auth (`username` plugin, kapalı kayıt) + Vitest + Tailwind/shadcn/ui çekirdeği ve `baba` / `kizim` / `anne` hesaplarıyla rol bazlı giriş.
+- [x] Next.js (App Router, TypeScript, `output: 'standalone'`) kurulumu, PWA `manifest.ts` bildirimi ve `src/domain/`, `src/db/`, `src/server/services/`, `scripts/` klasör yapısının oluşturulması
+- [x] `Vitest` ve `Zod` kurulumu; `src/domain/time/` (`Europe/Istanbul` gün/hafta yardımcıları) ve `src/domain/rbac/` (`coach`, `student`, `viewer` yetki kuralları + birim testleri)
+- [x] Yerel Docker PostgreSQL bağlantısı, Drizzle ORM + Drizzle Kit kurulumu ve `/api/health` sağlık kontrolü ucu
+- [x] Çekirdek şema (`users` + `role` + `username`, `sessions`, `accounts`, `verifications`, `app_settings`) ve ilk migration
+- [x] Better Auth entegrasyonu (açık kayıt kapalı, 90 günlük oturum), IP rate-limit korumalı sade `/login` ekranı ve `requireAuth()` oturum koruyucusu
+- [x] `pnpm db:seed` ile 3 sabit aile hesabının (`baba`, `kizim`, `anne`) ve varsayılan `GRADE_7` (7. Sınıf) ayarlarının oluşturulması + Baba için **Ayarlar** ekranı (aktif dönem seçimi, haftalık soru hedefi ve aile şifrelerini değiştirme)
+- [x] Telefon/tablet uyumlu alt navigasyon (Bottom Tab Bar) ve masaüstü yan menü kabuğu
+
+**Bitiş Kriteri (DoD):** `baba`, `kizim` ve `anne` kendi kullanıcı adlarıyla giriş yapabiliyor; dışarıdan yeni kayıt açılamıyor; `viewer` ayar değiştiremiyor; `tsc --noEmit` ve `vitest run` temiz geçiyor.
 
 ---
 
-## Faz 0 — Çekirdek İskelet, RLS İzolasyonu, Kimlik ve Kriptografi *(~1 Hafta)*
-**Hedef:** Çalışan Next.js PWA iskeleti, RLS korumalı PostgreSQL + Drizzle altyapısı, Better Auth (`email` + `username` + `bearer`), çoklu çalışma alanı seçici ve şifreleme/hız sınırlama katmanı.
-- [ ] Next.js (App Router, TypeScript strict), Tailwind CSS + shadcn/ui mobil-öncelikli kabuk, `manifest.webmanifest` ve ESLint `src/domain/` izolasyon kuralı
-- [ ] PostgreSQL bağlantısı (`src/db/`), `withTenantTransaction()` (`SET LOCAL app.current_tenant_id`) RLS yardımcısı ve GitHub Actions CI boru hattı
-- [ ] Çekirdek şema + ilk migration: `users`, `sessions` (`active_membership_id`), `accounts`, `verifications`, `tenants` (`is_tutor_enabled`, `is_coach_enabled`, `plan_code`, `max_active_students`), `tenant_memberships`, `consent_logs`, `audit_logs`
-- [ ] `src/server/crypto.ts` (AES-256-GCM özel not şifreleme + HMAC-SHA256 davet özeti) ve `src/server/rate-limit.ts` birim testleri
-- [ ] Better Auth kurulumu, eğitmen kayıt (`/register` + KVKK/DPA onayı), yarım kalan kayıt kurtarma (`/onboarding`), giriş (`/login`), e-posta ile şifre sıfırlama ve tüm cihazlardan çıkış
-- [ ] `requireAuthContext()` ve üst menü **Çalışma Alanı / Rol Değiştirici (Workspace Switcher)**
+## Faz 1 — 7. Sınıf (Maarif Modeli) & 8. Sınıf LGS Müfredat Haritası ve Matematik Ustalığı
+**Hedef:** 7. sınıf ve 8. sınıf LGS konularının hazır gelmesi ve özellikle Matematikte 3 aşamalı ustalık (*Konuyu Kavradı → Klasik Soru → Yeni Nesil*) takibi.
+- [x] `src/domain/curriculum/` altında 6 branş sabitleri, **7. Sınıf (Türkiye Yüzyılı Maarif Modeli)** ve **8. Sınıf LGS** varsayılan konu ağacı veri seti + Matematik 3 aşamalı ustalık durum türetici ve birim testleri
+- [x] `topics` tablosu + migration ve `pnpm db:seed` içine hazır müfredat tohumlamasının eklenmesi
+- [x] **Konular** ekranı: Dönem (`7. Sınıf` / `8. Sınıf LGS`) ve branş sekmeleri, branş bazlı ilerleme yüzdesi çubukları
+- [x] Matematik konularında tek tıkla 3 basamaklı ustalık işaretleme (*Konu · Klasik · Yeni Nesil*), diğer branşlarda durum seçimi, **"Tekrar Gerekli"** bayrağı, yeni konu ekleme/düzenleme ve yalnızca Babaya görünür `coach_note` alanı
+- [x] `student` ve `viewer` rollerinde salt-okunur müfredat görünümü ve `coach_note` gizlilik testi
 
-**Bitiş Kriteri (DoD):** Eğitmen mod seçerek (`Özel Ders` / `Koçluk` / `Her İkisi`) kayıt olup giriş yapabiliyor; yarım kalan kayıt `/onboarding` ile kurtarılıyor; RLS çapraz tenant izolasyon entegrasyon testi CI'da yeşil geçiyor.
-
----
-
-## Faz 1 — Öğrenci/Veli Yönetimi, Çoklu Üyelik Daveti ve Onboarding *(~1.5 Hafta)*
-**Hedef:** Eğitmenin tekil veya CSV ile öğrenci ekleyebilmesi; öğrenci ve velinin hem yeni hesapla hem mevcut hesapla güvenli davet kabul edebilmesi ve KVKK veli onay akışı.
-- [ ] `students`, `parent_students`, `invites`, `local_password_resets` tabloları (bileşik FK + RLS politikaları ile) ve `src/domain/phone/` E.164 telefon normalizasyon testleri
-- [ ] İlk giriş 3 adımlı hızlı kurulum sihirbazı, tek tıkla silinebilen **"Örnek Öğrenci (Demo)"** ve **CSV/Tablo Yapıştır ile Toplu Öğrenci Ekleme**
-- [ ] Öğrenci oluşturma, düzenleme, veli bağlantısı yönetimi, tekil/sezon sonu toplu arşivleme, öğrenci verisini JSON/CSV dışa aktarma ve kalıcı silme
-- [ ] Yüksek entropili davet kodu (`PSL-XXXX-XXXX`, 8 rastgele Base32 karakter) ve link üretimi/iptali; PII sızdırmayan ve `GET` önizleme botlarında tükenmeyen `/invite/[token]` ekranı
-- [ ] İki yollu davet kabulü: **Yeni Hesap (e-posta veya kullanıcı adı + şifre)** ve **Mevcut Hesabımla Giriş Yap ve Kabul Et** (2 öğretmenli öğrenci / 2 çocuklu veli senaryosu) + 18 yaş altı KVKK veli onay kaydı
-- [ ] E-postasız öğrenci/veliler için eğitmenin ürettiği tek kullanımlık **Şifre Sıfırlama Kodu** akışı
-
-**Bitiş Kriteri (DoD):** Aynı öğrenci 2 ayrı eğitmenin davetini, aynı veli 2 çocuğun davetini tek hesapla kabul edip çalışma alanı değiştirebiliyor; WhatsApp bot `GET` simülasyonu daveti tüketmiyor; rate-limit 11. hatalı denemeyi engelliyor.
+**Bitiş Kriteri (DoD):** 7. ve 8. sınıf konuları hazır listeleniyor; Baba Matematik ustalık adımlarını güncellediğinde ilerleme çubukları anında güncelleniyor; `coach_note` öğrenci ve izleyiciye sızmıyor.
 
 ---
 
-## Faz 2 — Tekrarlayan Takvim, Grup Dersi, Hızlı Yoklama ve Konu Takibi *(~1.5 Hafta)*
-**Hedef:** Günlük veri girişini 3 dakikanın altına indiren tekrarlayan ders/koçluk takvimi, birebir + grup yoklaması, şifreli özel notlar ve müfredat konu ilerlemesi.
-- [ ] `lesson_series`, `lesson_sessions`, `lesson_session_attendees`, `curriculum_topics` (LGS/TYT/AYT/YDT konu tohum verisi) ve `student_topic_progress` tabloları (bileşik FK + RLS)
-- [ ] Tekil seans ve **Haftalık Tekrarlayan Seri** oluşturma, tek seans / "bu ve sonraki seanslar" güncelleme-iptal, çakışma uyarısı ve `rescheduled` seans zincirleme
-- [ ] Birebir ve 1–6 kişilik küçük grup yoklaması + **"Bugünkü Seanslar — Hızlı Toplu Yoklama"** ekranı + yoklama değişimlerinde `audit_logs` kaydı
-- [ ] Ders kaydı formu: konu seçimi (konu ilerlemesini otomatik güncelleme), `public_note` ve AES-256-GCM şifreli `private_note` (KVKK sağlık verisi uyarısıyla)
-- [ ] Öğrenci ve veli panellerinde mobil-uyumlu salt okunur takvim, ders özetleri ve ders bazlı **konu bitirme yüzdesi**
+## Faz 2 — Haftalık Çalışma Planı, Kaynak Kitap Rafı, Soru Sayacı ve Birlikte Çalışma Masası
+**Hedef:** Günlük/haftalık pozitif görev takibi, çözülen soru hacminin birikmesi ve Baba–Kız ders seansı kayıtları.
+- [x] `resources`, `study_tasks` ve `coaching_sessions` tabloları + migration
+- [x] **Kaynak Kitap Rafı** yönetimi (kitap ekleme, aktif/pasif yapma)
+- [x] **Haftalık Çalışma Planı** ekranı: Günlük görev atama, Kızımın tek dokunuşla görevi tamamlaması (`done`) + çözdüğü soru ve doğru/yanlış sayısını girmesi, yapılamayan görevi suçlayıcı etiket olmadan başka güne kaydırma (`moved`)
+- [x] Haftalık toplam çözülen soru sayacı ve ders bazlı soru dağılım halkası/çubuğu
+- [x] **Birlikte Çalışma Masası (`dersler`)** ekranı: Baba–Kız Matematik dersi / koçluk seansı kaydı, aileye açık pozitif özet (`shared_summary`), bir sonraki ders hedefi (`next_step_note`) ve yalnızca Babaya özel gözlem notu (`coach_private_note`)
+- [x] Servis katmanı RBAC ve `coach_private_note` SQL izolasyon testleri
 
-**Bitiş Kriteri (DoD):** 16 haftalık tekrarlayan grup/birebir ders serisi saniyeler içinde kuruluyor; `private_note` veritabanında şifreli ve öğrenci/veli SQL sorguları ile API yanıtlarında sıfır sızıntı testi geçiyor.
-
----
-
-## Faz 3 — Haftalık Veli Özeti (Çekirdek Dilim) ve Toplu WhatsApp Kuyruğu *(~1 Hafta)*
-**Hedef:** Değer önerisinin merkezindeki Haftalık Veli Özeti ve "Pazar Akşamı Toplu Gönderim Kuyruğu"nun erken fazda uçtan uca çalışır hale gelmesi.
-- [ ] `src/domain/summary/` özet derleyici, `Europe/Istanbul` hafta sınırı dönüştürücüsü, 1.400 karakter bütçeli `wa.me` kısaltıcısı ve birim testleri
-- [ ] `weekly_summaries` tablosu (`draft` / `published`, `whatsapp_opened_at`) + RLS
-- [ ] Tekil öğrenci haftalık özet önizleme, eğitmenin metni düzenleyebilmesi, taslak kaydetme ve yayınlama
-- [ ] **"Toplu Özet Kuyruğu (Pazar Akşamı Modu)"**: Tüm aktif öğrencileri sırayla onaylama, pano yedekli **"Metni Kopyala"** ve **"WhatsApp'ta Aç → Sonraki Öğrenci"** akışı
-- [ ] Veli panelinde yayınlanmış haftalık özetler arşivi
-
-**Bitiş Kriteri (DoD):** 20 öğrencilik test verisinde tüm haftalık özetler tek kuyruk ekranından üretilip Türkçe karakter bozulması veya URL kesilmesi olmadan `wa.me` ile açılabiliyor; `draft` özetler veli panelinde görünmüyor.
+**Bitiş Kriteri (DoD):** Baba görev ve ders kaydı girebiliyor; Kızım görev tamamlayıp soru sayısını işleyebiliyor; Anne (`viewer`) tüm planı ve açık ders özetlerini salt-okunur izleyebiliyor.
 
 ---
 
-## Faz 4 — Ödev Takibi, Koçluk Çalışma Planı ve Günlük Soru Girişi *(~1 Hafta)*
-**Hedef:** Hem özel ders ödevlerinin hem de eğitim koçluğu haftalık çalışma/soru hedeflerinin devreye alınması ve Faz 3'teki haftalık özete otomatik bağlanması.
-- [ ] `homeworks`, `study_tasks`, `daily_question_logs` tabloları (bileşik FK + RLS) ve `src/domain/coaching/` uyum hesaplama testleri
-- [ ] Eğitmen için tekil ve **çoklu öğrenciye toplu ödev atama**, geciken (`assigned` + `due_date < bugün`) ödevleri öne çıkarma ve hızlı değerlendirme
-- [ ] Eğitmen için haftalık çalışma/soru hedefi oluşturma ve **"Geçen Haftanın Planını Kopyala"** aksiyonu
-- [ ] Öğrenci mobil panelinde ödevi "Tamamladım" (`submitted`) işaretleme, çalışma görevini tikleme ve **10 saniyelik günlük soru çözüm girişi**
-- [ ] Haftalık veli özetine ödev ve çözülen soru/hedef uyum bölümünün otomatik dahil edilmesi
+## Faz 3 — Fotoğraflı Soru Kutusu ("Babama Soracağım") & Yanlış Defteri
+**Hedef:** Kızımın takıldığı soruyu kamerayla saniyeler içinde göndermesi, birlikte çözüm kaydı ve aralıklı tekrarlı Yanlış Defteri döngüsü.
+- [x] `src/domain/questions/` soru durum geçişleri (`ask_dad` → `solved` → `retry_scheduled` → `mastered`) ve tekrar tarihi yardımcıları + birim testleri
+- [x] `question_cards` tablosu + migration
+- [x] `src/server/storage.ts` güvenli yerel disk depolama servisi (magic-byte MIME kontrolü, 5 MB limit, path traversal koruması) ve oturum korumalı `/api/uploads` + `/api/uploads/[...path]` uçları
+- [x] İstemci tarafı Canvas görsel küçültme/sıkıştırma (`max 1600px`, WebP/JPEG) destekli mobil kamera/galeri yükleme bileşeni
+- [x] **Sorular** ekranı:
+  - *"Babama Soracağım"* kuyruğu ve masa/tablet için tam ekran büyütülebilir soru inceleme görünümü
+  - Baba için *"Birlikte Çözdük"* işaretleme, çözüm püf noktası + opsiyonel kağıt çözüm fotoğrafı ekleme ve *"7 / 14 / 30 gün sonra Yanlış Defterinde tekrar sor"* planlayıcısı
+  - Kızım için vakti gelen Yanlış Defteri sorularında çözüm ipucunu gizleyen **"Tekrar Dene"** kartı ve *"Tek Başına Çözdüm!"* aksiyonu
 
-**Bitiş Kriteri (DoD):** Toplu ödev ve haftalık çalışma planı tüm rollerde izolasyon kurallarına uygun çalışıyor; girilen soru sayıları ve ödev durumları haftalık veli özetine hatasız yansıyor.
-
----
-
-## Faz 5 — YKS (TYT / AYT / YDT) & LGS Denemeleri, Bildirimler ve Yayına Çıkış *(~1.5 Hafta)*
-**Hedef:** Versiyonlu sınav net motoru, Web Push + E-posta bildirimleri, Playwright E2E testleri ve yedekli/izlemeli üretim dağıtımı.
-- [ ] `src/domain/exams/` net hesaplama motoru ve %100 kapsamlı birim testleri: **LGS**, **TYT (Hızlı + Alt Branş)**, **AYT (`exam_track` filtreli)** ve **YDT (80 soru)**
-- [ ] `mock_exams`, `mock_exam_scores`, `push_subscriptions` tabloları + RLS
-- [ ] Masaüstünde tablo, mobilde sayısal tuş takımlı hızlı deneme giriş ekranı (eğitmen girişi + öğrencinin kendi girişini eğitmenin onaylama akışı)
-- [ ] Öğrenci ve veli panelinde toplam/ders bazlı net gelişim grafikleri ve deneme verisinin haftalık özete bağlanması
-- [ ] PWA Service Worker + Web Push ve E-posta bildirimleri (yeni ödev/plan, yaklaşan son teslim, yayınlanan haftalık özet, devamsızlık)
-- [ ] Playwright E2E kritik yol testleri (kayıt → öğrenci → davet → tekrarlayan ders → soru/ödev → deneme → WhatsApp özeti → çapraz tenant erişim engeli)
-- [ ] `docker-compose.prod.yml` (Caddy TLS + Next.js standalone + kapalı ağ Postgres + günlük şifreli `pg_dump` yedekleme betiği ve geri yükleme testi + `/api/health` + Sentry)
-
-**Bitiş Kriteri (DoD):** Tüm birim, RLS izolasyon ve Playwright E2E testleri yeşil; `next build` hatasız; şifreli yedek alınıp temiz veritabanına başarıyla geri yüklenmiş; KVKK metinleri ve üretim ortam değişkenleri doğrulanmış.
+**Bitiş Kriteri (DoD):** Telefondan çekilen soru fotoğrafı sıkıştırılarak kaydediliyor, oturumsuz dış erişime kapalı sunuluyor ve Yanlış Defteri tekrar döngüsü uçtan uca çalışıyor.
 
 ---
 
-## Risk Kaydı ve Azaltma Planı
+## Faz 4 — 7. Sınıf / Genel LGS / Branş Denemeleri ve "Neden Kaçtı?" Hata Radarı
+**Hedef:** 7. sınıf esnek denemelerin, 90 soruluk LGS denemelerinin ve Matematik branş denemelerinin takibi ile hata nedeni teşhisi.
+- [x] `src/domain/exams/` altında `D - Y/3` net motoru, `FULL_LGS` (90 soru), `GRADE7_TRIAL` (75/90 veya özel soru sayılı) ve `BRANCH_TRIAL` (tek ders) şablonları + Hata Radarı toplulaştırma fonksiyonları ve birim testleri
+- [x] `mock_exams`, `mock_exam_scores` ve `exam_mistakes` tabloları + migration
+- [x] Hızlı deneme giriş/düzenleme formu (Baba tümünü, Kızım yalnızca kendi eklediğini düzenleyebilir)
+- [x] Deneme yanlışlarına konu ve hata nedeni (*Konu Eksiği, Yeni Nesil Muhakeme, İşlem/Dikkat Hatası, Soru Kökü, Süre*) ekleme + tek adımda fotoğraflı soruyu Yanlış Defteri'ne bağlama
+- [x] Deneme geçmişi tablosu, toplam/Matematik net gelişim grafiği ve **"Matematik Hata Radarı"** özet kartı
 
-| Risk | Etki | Olasılık | Azaltma Aksiyomu |
-|---|---|---|---|
-| Eğitmenlerin günlük veri girişini zahmetli bulup bırakması | Çok Yüksek | Orta | Faz 1'de CSV aktarım, Faz 2'de tekrarlayan ders serisi + tek tık toplu yoklama, Faz 3'te Pazar akşamı toplu özet kuyruğu zorunlu tutuldu. |
-| Sezon ortası (Ocak–Mart) araç değiştirme direnci | Yüksek | Yüksek | Ücretsiz 3 öğrenci paketi + 5 dakikada kurulum; Faz 0–2 sürerken paralel olarak 10 öğretmen/koç ile erken prototip doğrulaması yapılması. |
-| Öğrenci/velinin uygulamaya geri dönmemesi | Orta | Orta | PWA ana ekrana ekleme istemi + Web Push/E-posta bildirimleri + veli panelinde WhatsApp'ta olmayan görsel net/konu grafikleri. |
-| Çapraz tenant veri sızıntısı veya `private_note` ifşası | Çok Yüksek | Düşük | Uygulama guard'ına ek olarak PostgreSQL Bileşik FK + RLS + AES-256-GCM sütun şifreleme + her fazda otomatik sızıntı testi. |
-| Sunucu disk arızası ile veri kaybı | Çok Yüksek | Düşük | Günlük şifreli harici S3 yedeği + yayın öncesi zorunlu geri yükleme tatbikatı. |
-| KVKK 18 yaş altı veri işleme ve yurt dışı sunucu riski | Yüksek | Orta | Veli açık rıza kaydı (`consent_logs`), Türkiye içi VPS önceliği veya AB sunucusu için KVKK md. 9 standart sözleşme kontrol listesi. |
+**Bitiş Kriteri (DoD):** Tüm deneme formatlarında netler ve soru sınırları %100 doğru doğrulanıyor; Hata Radarı en çok net kaçan konuları ve hata nedenlerini doğru raporluyor.
+
+---
+
+## Faz 5 — Rol Bazlı Ana Ekranlar (Kokpitler), Demo Verisi ve Hetzner Docker Paketi
+**Hedef:** Baba, Kızım ve Anne için özel tasarlanmış günlük ana ekranların tamamlanması ve tek komutla sunucuya kurulabilir hale getirilmesi.
+- [x] **Baba (Koç) Ana Ekranı:** Bekleyen *"Babama Soracağım"* soruları, haftalık plan/soru özeti, `"Tekrar Gerekli"` konular, son dersin *"Bir sonraki adım"* hatırlatıcısı ve Matematik Hata Radarı
+- [x] **Kızım (Öğrenci) Ana Ekranı:** *"Bugünkü Planım"*, büyük **"Kamerayla Soru Sor"** aksiyonu, bugün tekrar denenecek Yanlış Defteri soruları ve haftalık soru hedefi halkası
+- [x] **Anne (İzleyici) Ana Ekranı:** Sade ve huzurlu haftalık çalışma/soru özeti, son birlikte çalışma notları (`shared_summary`), konu ilerleme yüzdeleri ve net gelişim grafiği
+- [x] Zengin örnek veri seçeneği (`pnpm db:seed --demo`) ve uçtan uca RBAC / gizlilik / dosya güvenliği test paketi
+- [x] `.env.example`, çok aşamalı `Dockerfile`, kalıcı `postgres_data` + `uploads_data` volume'lu `docker-compose.prod.yml`, `next build` doğrulaması ve tek komutluk yedekleme (`pg_dump` + `uploads`) rehberi
+
+**Bitiş Kriteri (DoD):** Üç aile rolünün tamamı uçtan uca test edilmiş, `vitest run` ve `next build` hatasız geçmiş, yerel veya Hetzner Docker üzerinde çalışmaya hazır teslim edilmiş durumda.
