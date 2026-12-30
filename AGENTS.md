@@ -15,3 +15,9 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
 
 <!-- END:nextjs-agent-upgrade -->
+
+## Git & Branch Workflow
+
+- Never commit or push directly to `main`.
+- Always create a new branch for every change (`feat/...`, `fix/...`, `chore/...`) and open a Pull Request targeting `main`.
+- Merging a PR into `main` triggers `.github/workflows/deploy.yml` to typecheck, build, and deploy to the Hetzner server (`46.225.84.17`, `https://pusula.egitimhaber.gen.tr`).
