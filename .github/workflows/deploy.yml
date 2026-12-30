@@ -1,0 +1,80 @@
+name: CI & Deploy to Hetzner
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+concurrency:
+  group: pusula-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ci:
+    name: Typecheck & Build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile --ignore-scripts
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Build Next.js
+        env:
+          NEXT_TELEMETRY_DISABLED: 1
+        run: pnpm build
+
+  deploy:
+    name: Deploy to Hetzner (46.225.84.17)
+    needs: ci
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy over SSH
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.HETZNER_SSH_KEY }}
+          SSH_HOST: ${{ secrets.HETZNER_HOST || '46.225.84.17' }}
+          SSH_PORT: ${{ secrets.HETZNER_PORT || '22' }}
+          SSH_USER: ${{ secrets.HETZNER_USER || 'root' }}
+          DEPLOY_PATH: ${{ secrets.HETZNER_DEPLOY_PATH || '/opt/pusula' }}
+        run: |
+          if [ -z "$SSH_PRIVATE_KEY" ]; then
+            echo "HETZNER_SSH_KEY secret tanımlı değil; otomatik deploy atlandı."
+            exit 0
+          fi
+
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          ssh-keyscan -p "$SSH_PORT" -H "$SSH_HOST" >> ~/.ssh/known_hosts
+
+          ssh -i ~/.ssh/deploy_key -p "$SSH_PORT" -o StrictHostKeyChecking=yes "${SSH_USER}@${SSH_HOST}" \
+            "set -euo pipefail
+             cd '${DEPLOY_PATH}'
+             git fetch origin main
+             git checkout main
+             git pull --ff-only origin main
+             docker compose -f docker-compose.hetzner.yml build app tools
+             docker compose -f docker-compose.hetzner.yml --profile tools run --rm tools pnpm db:migrate
+             docker compose -f docker-compose.hetzner.yml up -d app
+             docker image prune -f >/dev/null 2>&1 || true"
