@@ -99,7 +99,6 @@ jobs:
           cache-to: type=gha,mode=max
 
       - name: Deploy to Hetzner VPS via SSH
-        if: ${{ secrets.SSH_HOST != '' && secrets.SSH_USER != '' && (secrets.SSH_PRIVATE_KEY != '' || secrets.SSH_PASSWORD != '') }}
         uses: appleboy/ssh-action@v1.0.3
         with:
           host: ${{ secrets.SSH_HOST }}
