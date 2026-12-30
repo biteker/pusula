@@ -8,13 +8,13 @@ Bu kurulum, `mangala-prime` projenizdeki mevcut Hetzner (`46.225.84.17`) yapıs�
 
 ---
 
-## 1. GitHub Secrets Tanımlama (`mangala-prime` ile aynı isimler)
+## 1. GitHub Secrets Tanımlama
 
-GitHub `biteker/pusula` reposunda **Settings → Secrets and variables → Actions** altına `mangala-prime` reposundaki aynı 3 secret'ı ekleyin:
+GitHub `biteker/pusula` reposunda **Settings → Secrets and variables → Actions** altına aşağıdaki secret'lar tanımlanmıştır:
 
 - `SSH_HOST` → `46.225.84.17`
-- `SSH_USER` → sunucu SSH kullanıcı adınız
-- `SSH_PASSWORD` → sunucu SSH şifreniz
+- `SSH_USER` → `root`
+- `SSH_PRIVATE_KEY` → Hetzner sunucusu için üretilen Ed25519 deploy anahtarı (alternatif olarak `SSH_PASSWORD` da desteklenir)
 
 ---
 
