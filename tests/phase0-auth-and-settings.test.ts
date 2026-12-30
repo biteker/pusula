@@ -29,23 +29,23 @@ describe("Phase 0 — Database, 3 Fixed Family Accounts, Closed Registration & S
     expect(health.ok).toBe(true);
   });
 
-  it("allows baba, kizim, and anne to sign in with their usernames and roles", async () => {
+  it("allows huseyin, melis, and gulsah to sign in with their usernames and roles", async () => {
     const babaLogin = await auth.api.signInUsername({
-      body: { username: "baba", password: "TestCoachPassword123!" },
+      body: { username: "huseyin", password: "TestCoachPassword123!" },
     });
-    expect(babaLogin?.user.username).toBe("baba");
+    expect(babaLogin?.user.username).toBe("huseyin");
     expect((babaLogin?.user as Record<string, unknown>).role).toBe("coach");
 
     const kizimLogin = await auth.api.signInUsername({
-      body: { username: "kizim", password: "TestStudentPassword123!" },
+      body: { username: "melis", password: "TestStudentPassword123!" },
     });
-    expect(kizimLogin?.user.username).toBe("kizim");
+    expect(kizimLogin?.user.username).toBe("melis");
     expect((kizimLogin?.user as Record<string, unknown>).role).toBe("student");
 
     const anneLogin = await auth.api.signInUsername({
-      body: { username: "anne", password: "TestViewerPassword123!" },
+      body: { username: "gulsah", password: "TestViewerPassword123!" },
     });
-    expect(anneLogin?.user.username).toBe("anne");
+    expect(anneLogin?.user.username).toBe("gulsah");
     expect((anneLogin?.user as Record<string, unknown>).role).toBe("viewer");
   });
 
@@ -79,7 +79,7 @@ describe("Phase 0 — Database, 3 Fixed Family Accounts, Closed Registration & S
       updateFamilyMemberPassword(
         { id: "family-user-kizim", role: "student" },
         {
-          targetUsername: "anne",
+          targetUsername: "gulsah",
           newPassword: "NewSecretPassword123!",
         },
       ),
@@ -106,14 +106,14 @@ describe("Phase 0 — Database, 3 Fixed Family Accounts, Closed Registration & S
     await updateFamilyMemberPassword(
       { id: "family-user-baba", role: "coach" },
       {
-        targetUsername: "anne",
+        targetUsername: "gulsah",
         newPassword: "UpdatedAnnePassword2028!",
       },
     );
 
     const anneRelogin = await auth.api.signInUsername({
-      body: { username: "anne", password: "UpdatedAnnePassword2028!" },
+      body: { username: "gulsah", password: "UpdatedAnnePassword2028!" },
     });
-    expect(anneRelogin?.user.username).toBe("anne");
+    expect(anneRelogin?.user.username).toBe("gulsah");
   });
 });

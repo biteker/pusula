@@ -96,7 +96,7 @@ export async function updateAppSettings(
       name: parsed.studentDisplayName,
       updatedAt: new Date(),
     })
-    .where(eq(users.username, "kizim"));
+    .where(eq(users.username, "melis"));
 
   return updated;
 }

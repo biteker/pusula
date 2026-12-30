@@ -84,7 +84,7 @@ const ROLE_BADGE_MAP: Record<
   UserRole,
   { label: string; variant: "teal" | "indigo" | "amber" }
 > = {
-  coach: { label: "Baba · Koç", variant: "teal" },
+  coach: { label: "Öğretmen & Koç", variant: "teal" },
   student: { label: "Öğrenci", variant: "indigo" },
   viewer: { label: "İzleyici", variant: "amber" },
 };

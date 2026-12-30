@@ -24,7 +24,7 @@ export const STUDY_PERIOD_LABELS: Record<
   },
 };
 
-export const FAMILY_USERNAMES = ["baba", "kizim", "anne"] as const;
+export const FAMILY_USERNAMES = ["huseyin", "melis", "gulsah"] as const;
 export type FamilyUsername = (typeof FAMILY_USERNAMES)[number];
 
 export const loginSchema = z.object({

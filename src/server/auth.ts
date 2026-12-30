@@ -1,3 +1,4 @@
+import os from "node:os";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { nextCookies } from "better-auth/next-js";
@@ -8,8 +9,28 @@ import * as schema from "@/db/schema";
 const NINETY_DAYS_IN_SECONDS = 60 * 60 * 24 * 90;
 const ONE_DAY_IN_SECONDS = 60 * 60 * 24;
 
+function getTrustedOrigins(): string[] {
+  const origins = new Set<string>([
+    process.env.BETTER_AUTH_URL ?? "http://localhost:3000",
+    "http://localhost:3000",
+    "http://127.0.0.1:3000",
+  ]);
+  if (process.env.NODE_ENV !== "production") {
+    const port = process.env.PORT ?? "3000";
+    for (const entries of Object.values(os.networkInterfaces())) {
+      for (const entry of entries ?? []) {
+        if (entry.family === "IPv4" && !entry.internal) {
+          origins.add(`http://${entry.address}:${port}`);
+        }
+      }
+    }
+  }
+  return Array.from(origins);
+}
+
 export const auth = betterAuth({
   baseURL: process.env.BETTER_AUTH_URL ?? "http://localhost:3000",
+  trustedOrigins: getTrustedOrigins(),
   secret:
     process.env.BETTER_AUTH_SECRET ??
     "pusula-dev-fallback-secret-change-in-production-32chars",

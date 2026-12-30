@@ -47,7 +47,7 @@ export function SettingsForm({
   } | null>(null);
   const [savingSettings, setSavingSettings] = React.useState(false);
 
-  const [targetUsername, setTargetUsername] = React.useState<FamilyUsername>("kizim");
+  const [targetUsername, setTargetUsername] = React.useState<FamilyUsername>("melis");
   const [newPassword, setNewPassword] = React.useState("");
   const [passwordStatus, setPasswordStatus] = React.useState<{
     ok: boolean;
@@ -274,9 +274,9 @@ export function SettingsForm({
                 }
                 className="h-11 w-full rounded-xl border border-stone-300 bg-white px-3 text-sm font-medium text-stone-900 focus:border-teal-600 focus:ring-2 focus:ring-teal-600/20 focus:outline-none"
               >
-                <option value="kizim">kizim (Öğrenci)</option>
-                <option value="anne">anne (İzleyici)</option>
-                <option value="baba">baba (Öğretmen &amp; Koç)</option>
+                <option value="melis">melis (Öğrenci)</option>
+                <option value="gulsah">gulsah (İzleyici)</option>
+                <option value="huseyin">huseyin (Öğretmen &amp; Koç)</option>
               </select>
             </div>
 

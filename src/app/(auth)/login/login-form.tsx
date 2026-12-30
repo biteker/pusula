@@ -9,20 +9,20 @@ import { cn } from "@/lib/utils";
 
 const QUICK_PROFILES = [
   {
-    username: "kizim",
-    label: "Kızım",
+    username: "melis",
+    label: "Melis",
     subtitle: "Öğrenci",
     icon: GraduationCap,
   },
   {
-    username: "baba",
-    label: "Baba",
+    username: "huseyin",
+    label: "Hüseyin",
     subtitle: "Öğretmen & Koç",
     icon: ShieldCheck,
   },
   {
-    username: "anne",
-    label: "Anne",
+    username: "gulsah",
+    label: "Gülşah",
     subtitle: "İzleyici",
     icon: Eye,
   },
@@ -30,7 +30,7 @@ const QUICK_PROFILES = [
 
 export function LoginForm({ studentDisplayName }: { studentDisplayName: string }) {
   const router = useRouter();
-  const [username, setUsername] = React.useState<string>("kizim");
+  const [username, setUsername] = React.useState<string>("melis");
   const [password, setPassword] = React.useState<string>("");
   const [error, setError] = React.useState<string | null>(null);
   const [loading, setLoading] = React.useState<boolean>(false);
@@ -91,7 +91,7 @@ export function LoginForm({ studentDisplayName }: { studentDisplayName: string }
             const Icon = profile.icon;
             const active = username === profile.username;
             const displayLabel =
-              profile.username === "kizim" ? studentDisplayName : profile.label;
+              profile.username === "melis" ? studentDisplayName : profile.label;
             return (
               <button
                 key={profile.username}

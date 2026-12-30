@@ -10,7 +10,7 @@ export const USER_ROLES = ["coach", "student", "viewer"] as const;
 export type UserRole = (typeof USER_ROLES)[number];
 
 export const ROLE_DISPLAY_NAMES: Record<UserRole, string> = {
-  coach: "Baba (Öğretmen & Koç)",
+  coach: "Öğretmen & Koç",
   student: "Öğrenci",
   viewer: "İzleyici (Salt Okunur)",
 };

@@ -37,7 +37,7 @@ import { addExamMistake, createMockExam } from "@/server/services/exams-service"
 
 export interface SeedAccountSpec {
   id: string;
-  username: "baba" | "kizim" | "anne";
+  username: "huseyin" | "melis" | "gulsah";
   name: string;
   email: string;
   role: UserRole;
@@ -64,14 +64,14 @@ export async function seedCoreFamilyData(
   const studentName =
     options.studentName?.trim() ||
     process.env.SEED_STUDENT_NAME?.trim() ||
-    "Kızım";
+    "Melis";
 
   const familySpecs: SeedAccountSpec[] = [
     {
       id: "family-user-baba",
-      username: "baba",
-      name: "Baba",
-      email: "baba@pusula.aile.local",
+      username: "huseyin",
+      name: "Hüseyin",
+      email: "huseyin@pusula.aile.local",
       role: "coach",
       password:
         options.coachPassword ||
@@ -80,9 +80,9 @@ export async function seedCoreFamilyData(
     },
     {
       id: "family-user-kizim",
-      username: "kizim",
+      username: "melis",
       name: studentName,
-      email: "kizim@pusula.aile.local",
+      email: "melis@pusula.aile.local",
       role: "student",
       password:
         options.studentPassword ||
@@ -91,9 +91,9 @@ export async function seedCoreFamilyData(
     },
     {
       id: "family-user-anne",
-      username: "anne",
-      name: "Anne",
-      email: "anne@pusula.aile.local",
+      username: "gulsah",
+      name: "Gülşah",
+      email: "gulsah@pusula.aile.local",
       role: "viewer",
       password:
         options.viewerPassword ||
@@ -106,7 +106,7 @@ export async function seedCoreFamilyData(
     const existingUser = await database
       .select()
       .from(users)
-      .where(eq(users.username, spec.username))
+      .where(eq(users.id, spec.id))
       .limit(1);
 
     let userId = spec.id;
@@ -125,7 +125,10 @@ export async function seedCoreFamilyData(
       await database
         .update(users)
         .set({
+          name: spec.name,
+          email: spec.email,
           role: spec.role,
+          username: spec.username,
           displayUsername: spec.username,
           updatedAt: new Date(),
         })
@@ -423,10 +426,10 @@ export async function seedDemoShowcaseData(
       examFormat: "GRADE7_TRIAL",
       title: "Özdebir 7. Sınıf Kurumsal Deneme-2",
       examDate: addDaysIso(todayIso, -4),
-      sharedNote: "Matematik netimiz 10.33'ten 13.33'e yükseldi!",
+      sharedNote: "Matematik netimiz 10.33'ten 12.33'e yükseldi!",
       scores: GRADE7_75_TEMPLATE.map((s) =>
         s.subjectCode === "MAT"
-          ? { ...s, correct: 14, wrong: 2 }
+          ? { ...s, correct: 13, wrong: 2 }
           : { ...s, correct: s.maxQuestions - 1, wrong: 1 },
       ),
     },
@@ -456,7 +459,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   seedCoreFamilyData({ overwritePasswords: forceResetPasswords })
     .then(async (res) => {
       console.log(
-        `✓ Pusula aile hesapları (baba, kizim, anne) ve müfredat konuları hazır (${res.accountsCreatedOrVerified} hesap, ${res.topicsInserted} yeni konu).`,
+        `✓ Pusula aile hesapları (huseyin, melis, gulsah) ve müfredat konuları hazır (${res.accountsCreatedOrVerified} hesap, ${res.topicsInserted} yeni konu).`,
       );
       if (withDemo) {
         const demo = await seedDemoShowcaseData();

@@ -9,7 +9,7 @@ export default async function LoginPage() {
     redirect("/");
   }
 
-  let studentDisplayName = "Kızım";
+  let studentDisplayName = "Melis";
   try {
     const settings = await getAppSettings();
     studentDisplayName = settings.studentDisplayName;
